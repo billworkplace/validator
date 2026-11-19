@@ -1,0 +1,70 @@
+{
+  "description": "Shared contract between services/validator/app.py and the PHP BwpEinvoiceProfileMatrix / BwpMustangReportParser. Both test suites load this file, so the Docker and the local validation path classify documents identically.",
+  "specification_ids": [
+    { "id": "urn:cen.eu:en16931:2017", "family": "en16931", "kosit": "en16931" },
+    { "id": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0", "family": "xrechnung", "kosit": "xrechnung" },
+    { "id": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0", "family": "xrechnung", "kosit": "xrechnung" },
+    { "id": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9", "family": "xrechnung", "kosit": "xrechnung" },
+    { "id": "urn:cen.eu:en16931:2017#compliant#urn:xoev-de:kosit:standard:xrechnung_2.3", "family": "xrechnung", "kosit": "" },
+    { "id": "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended", "family": "extended", "kosit": "" },
+    { "id": "urn:cen.eu:en16931:2017#conformant#urn:zugferd.de:2p1:extended", "family": "extended", "kosit": "" },
+    { "id": "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic", "family": "basic", "kosit": "" },
+    { "id": "urn:factur-x.eu:1p0:basicwl", "family": "basic_wl", "kosit": "" },
+    { "id": "urn:factur-x.eu:1p0:minimum", "family": "minimum", "kosit": "" },
+    { "id": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0", "family": "peppol_bis", "kosit": "peppol-bis" },
+    { "id": "urn:example:unknown", "family": "unknown", "kosit": "" },
+    { "id": "", "family": "unknown", "kosit": "auto" }
+  ],
+  "settings_profiles": {
+    "en16931": "en16931",
+    "zugferd_comfort": "en16931",
+    "facturx": "en16931",
+    "zugferd_extended": "extended",
+    "zugferd_xrechnung": "xrechnung",
+    "xrechnung_3": "xrechnung",
+    "xrechnung": "xrechnung"
+  },
+  "locations": [
+    { "location": "/*:CrossIndustryInvoice[namespace-uri()='urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100'][1]/*:SupplyChainTradeTransaction[namespace-uri()='urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100'][1]/*:ApplicableHeaderTradeAgreement[namespace-uri()='urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'][1]/*:SellerTradeParty[namespace-uri()='urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'][1]", "area": "seller", "line": 0 },
+    { "location": "/*:CrossIndustryInvoice[namespace-uri()='urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100'][1]/*:SupplyChainTradeTransaction[namespace-uri()='urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100'][1]/*:IncludedSupplyChainTradeLineItem[namespace-uri()='urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'][3]/*:SpecifiedLineTradeSettlement[namespace-uri()='urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100'][1]", "area": "line", "line": 3 },
+    { "location": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction[1]/ram:ApplicableHeaderTradeAgreement[1]/ram:BuyerTradeParty[1]/ram:PostalTradeAddress[1]", "area": "buyer", "line": 0 },
+    { "location": "/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext[1]", "area": "document", "line": 0 },
+    { "location": "/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction[1]/ram:ApplicableHeaderTradeSettlement[1]", "area": "settlement", "line": 0 },
+    { "location": "/rsm:CrossIndustryInvoice", "area": "document", "line": 0 },
+    { "location": "/Invoice/cac:InvoiceLine[2]/cac:Item[1]", "area": "line", "line": 2 },
+    { "location": "/Invoice/cac:AccountingSupplierParty[1]/cac:Party[1]", "area": "seller", "line": 0 },
+    { "location": "", "area": "document", "line": 0 }
+  ],
+  "mustang_reports": {
+    "en16931-invalid-xml.xml": {
+      "status": "invalid", "profile": "urn:cen.eu:en16931:2017", "pdf_status": "",
+      "errors": 2, "warnings": 0, "notices": 12,
+      "first_error": { "rule_id": "BR-CO-26", "message_id": "FX-SCH-A-000001", "type": 4, "area": "seller", "source": "/xslt/ZF_240/FACTUR-X_EN16931.xslt", "text_starts_with": "In order for the buyer to automatically identify a supplier" }
+    },
+    "en16931-invalid-pdf.xml": {
+      "status": "invalid", "profile": "urn:cen.eu:en16931:2017", "pdf_status": "valid",
+      "errors": 2, "warnings": 0, "notices": 12,
+      "first_error": { "rule_id": "BR-CO-26", "message_id": "FX-SCH-A-000001", "type": 4, "area": "seller", "source": "/xslt/ZF_240/FACTUR-X_EN16931.xslt", "text_starts_with": "In order for the buyer to automatically identify a supplier" }
+    },
+    "en16931-invalid-pdfa-fonts.xml": {
+      "status": "valid", "profile": "urn:cen.eu:en16931:2017", "pdf_status": "invalid",
+      "errors": 1, "warnings": 0, "notices": 2,
+      "first_error": { "rule_id": "6.2.11.7.2-1", "message_id": "6.2.11.7.2-1", "type": 0, "area": "document", "source": "ISO 19005-3:2012", "text_starts_with": "PDF/A-3U: The Font dictionary of all fonts shall define the map" }
+    },
+    "en16931-valid-notices.xml": {
+      "status": "valid", "profile": "urn:cen.eu:en16931:2017", "pdf_status": "",
+      "errors": 0, "warnings": 0, "notices": 11,
+      "first_error": null
+    },
+    "xrechnung-invalid.xml": {
+      "status": "invalid", "profile": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0", "pdf_status": "",
+      "errors": 11, "warnings": 2, "notices": 0,
+      "first_error": { "rule_id": "BR-S-02", "message_id": "BR-S-02", "type": 24, "area": "line", "source": "/xslt/en16931schematron/EN16931-CII-validation.xslt", "text_starts_with": "An Invoice that contains an Invoice line" }
+    },
+    "extended-valid.xml": {
+      "status": "valid", "profile": "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended", "pdf_status": "",
+      "errors": 0, "warnings": 0, "notices": 0,
+      "first_error": null
+    }
+  }
+}

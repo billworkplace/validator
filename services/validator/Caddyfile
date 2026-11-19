@@ -1,0 +1,40 @@
+# Set BWP_VALIDATOR_DOMAIN to the public hostname of the validator. Before you
+# start Caddy, point that hostname's DNS A record (and optionally its AAAA
+# record) at this server, so Let's Encrypt can complete its HTTP-01 challenge
+# on TCP port 80.
+{$BWP_VALIDATOR_DOMAIN:validator.example.de} {
+	tls {
+		issuer acme https://acme-v02.api.letsencrypt.org/directory
+	}
+
+	# Access logs stay off on purpose: requests carry invoices, which must not
+	# be recorded. Caddy's operational logs contain no request bodies.
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		# The server software and its version are nobody's business.
+		-Server
+	}
+
+	# Only the routes the plugins use reach the validator, each with its
+	# method. A route the service gains later stays closed here until it is
+	# added on purpose. The service itself asks for the token on every route
+	# except /health.
+	@api {
+		method GET HEAD
+		path /health
+	}
+	@upload {
+		method POST
+		path /validate /ocr
+	}
+	handle @api {
+		reverse_proxy validator:8080
+	}
+	handle @upload {
+		reverse_proxy validator:8080
+	}
+	handle {
+		respond 404
+	}
+}

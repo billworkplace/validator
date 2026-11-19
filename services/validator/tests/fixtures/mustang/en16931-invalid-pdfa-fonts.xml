@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<validation filename="fixture-en16931-fonts.pdf" datetime="2026-11-05 20:30:30">
+  <pdf>ValidationResult [flavour=3u, totalAssertions=7638, assertions=[TestAssertion [ruleId=RuleId [specification=ISO 19005-3:2012, clause=6.2.11.7.2, testNumber=1], status=failed, message=The Font dictionary of all fonts shall define the map of all used character codes to Unicode values, either via a ToUnicode entry, or other mechanisms as defined in ISO 19005-3, 6.2.11.7.2, location=Location [level=CosDocument, context=root/document[0]/pages[0](33 0 obj PDPage)/contentStream[0](39 0 obj PDContentStream)/operators[8]/usedGlyphs[0](FUWYKH+DejaVuSans-Bold FUWYKH+DejaVuSans-Bold 66 0 0 false)], locationContext=null, errorMessage=The glyph can not be mapped to Unicode], TestAssertion [ruleId=RuleId [specification=ISO 19005-3:2012, clause=6.2.11.7.2, testNumber=1], status=failed, message=The Font dictionary of all fonts shall define the map of all used character codes to Unicode values, either via a ToUnicode entry, or other mechanisms as defined in ISO 19005-3, 6.2.11.7.2, location=Location [level=CosDocument, context=root/document[0]/pages[0](33 0 obj PDPage)/contentStream[0](39 0 obj PDContentStream)/operators[8]/usedGlyphs[1](FUWYKH+DejaVuSans-Bold FUWYKH+DejaVuSans-Bold 1 0 0 false)], locationContext=null, errorMessage=The glyph can not be mapped to Unicode], TestAssertion [ruleId=RuleId [specification=ISO 19005-3:2012, clause=6.2.11.7.2, testNumber=1], status=failed, message=The Font dictionary of all fonts shall define the map of all used character codes to Unicode values, either via a ToUnicode entry, or other mechanisms as defined in ISO 19005-3, 6.2.11.7.2, location=Location [level=CosDocument, context=root/document[0]/pages[0](33 0 obj PDPage)/contentStream[0](39 0 obj PDContentStream)/operators[8]/usedGlyphs[3](FUWYKH+DejaVuSans-Bold FUWYKH+DejaVuSans-Bold 111 0 0 false)], locationContext=null, errorMessage=The glyph can not be mapped to Unicode]], isCompliant=false]
+    <info>
+      <signature>Mustang</signature>
+      <duration unit="ms">1052</duration>
+    </info>
+    <summary status="invalid"/>
+  </pdf>  
+  <xml>
+    <info>
+      <version>2</version>
+      <profile>urn:cen.eu:en16931:2017</profile>
+      <validator version="2.26.0"/>
+      <rules>
+        <fired>23</fired>
+        <failed>2</failed>
+      </rules>
+      <duration unit="ms">1353</duration>
+    </info>
+    <messages>
+      <notice type="27" location="/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext[1]" criterion="ram:BusinessProcessSpecifiedDocumentContextParameter/ram:ID">Business process MUST be provided. [ID PEPPOL-EN16931-R001] from /xslt/XR_30/XRechnung-CII-validation.xslt)</notice>  
+      <notice type="27" location="/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext[1]" criterion="ram:GuidelineSpecifiedDocumentContextParameter/ram:ID = $XR-CIUS-ID or ram:GuidelineSpecifiedDocumentContextParameter/ram:ID = $XR-EXTENSION-ID or ram:GuidelineSpecifiedDocumentContextParameter/ram:ID = $XR-CVD-ID">[BR-DE-21] Das Element "Specification identifier" (BT-24) soll syntaktisch der Kennung des Standards XRechnung entsprechen. [ID BR-DE-21] from /xslt/XR_30/XRechnung-CII-validation.xslt)</notice> 
+    </messages>
+    <summary status="valid"/>
+  </xml>
+  <messages></messages>
+  <summary status="valid"/>
+</validation>
+

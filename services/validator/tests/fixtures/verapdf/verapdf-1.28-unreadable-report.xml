@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<report>
+  <buildInformation>
+    <releaseDetails id="core" version="1.28.2" buildDate="2025-07-15T16:07:00Z"></releaseDetails>
+    <releaseDetails id="validation-model" version="1.28.2" buildDate="2025-07-15T16:12:00Z"></releaseDetails>
+    <releaseDetails id="gui" version="1.28.2" buildDate="2025-07-15T16:44:00Z"></releaseDetails>
+  </buildInformation>
+  <jobs>
+    <job>
+      <item size="1917">
+        <name>invoice.pdf</name>
+      </item>
+      <taskException type="PARSE" isExecuted="true" isSuccess="false">
+        <duration start="1791043436490" finish="1791043436601">00:00:00.111</duration>
+        <exceptionMessage>Exception: Couldn't parse stream caused by exception: Document doesn't contain startxref keyword in the last 1024 bytes</exceptionMessage>
+      </taskException>
+      <duration start="1791043436490" finish="1791043436601">00:00:00.111</duration>
+    </job>
+  </jobs>
+  <batchSummary totalJobs="1" failedToParse="1" encrypted="0" outOfMemory="0" veraExceptions="0">
+    <validationReports compliant="0" nonCompliant="0" failedJobs="1">1</validationReports>
+    <featureReports failedJobs="0">0</featureReports>
+    <repairReports failedJobs="0">0</repairReports>
+    <duration start="1791043436452" finish="1791043436622">00:00:00.170</duration>
+  </batchSummary>
+</report>

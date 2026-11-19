@@ -1,0 +1,139 @@
+services:
+  validator:
+    # A published tag that is never overwritten: the version in services/validator/VERSION, or
+    # sha-<commit> of the build (see README, "Image tags").
+    image: ghcr.io/billworkplace/validator:${BWP_VALIDATOR_IMAGE_TAG:-2026.11.1}
+    container_name: bwp-einvoice-validator
+    expose:
+      - "8080"
+    environment:
+      BWP_VALIDATOR_TOKEN: "${BWP_VALIDATOR_TOKEN:?Set BWP_VALIDATOR_TOKEN in .env before starting the production stack}"
+      BWP_VALIDATOR_ALLOW_UNAUTHENTICATED: "0"
+      BWP_VALIDATOR_MAX_CONCURRENCY: "1"
+      BWP_VALIDATOR_TIMEOUT_SECONDS: "180"
+      # One request across all three tools; below the plugin's longest HTTP timeout.
+      BWP_VALIDATOR_JOB_BUDGET_SECONDS: "280"
+      BWP_VALIDATOR_MAX_UPLOAD_MB: "20"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx1024m"
+    # One JVM (1 GB heap) runs at a time; /tmp holds uploads and reports only
+    # while a request runs and counts against the memory limit.
+    mem_limit: 2g
+    pids_limit: 512
+    cpus: 2
+    # The image cannot be changed at runtime: the only writable places are
+    # /tmp (uploads, reports, JVM files) and the user's home (caches of the
+    # tools), both in memory and gone with the container.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+      - /home/validator:rw,nosuid,nodev,size=64m,mode=0700,uid=10001,gid=10001
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    healthcheck:
+      # Answered without the token: the bare readiness is all it needs.
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: &bounded-logs
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # The validator needs no outbound connection: its tools and rule sets are
+    # part of the image. On an internal network a compromised tool can reach
+    # nothing beyond Caddy.
+    networks:
+      - validator-private
+
+  caddy:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    container_name: bwp-validator-caddy
+    depends_on:
+      validator:
+        condition: service_healthy
+    environment:
+      BWP_VALIDATOR_DOMAIN: "${BWP_VALIDATOR_DOMAIN:-validator.example.de}"
+    mem_limit: 256m
+    pids_limit: 128
+    # Caddy runs as root inside its image; binding ports 80 and 443 is the
+    # only privilege it needs.
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    logging: *bounded-logs
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    restart: unless-stopped
+    # Caddy alone reaches out (certificates) and is published.
+    networks:
+      - validator-private
+      - edge
+
+configs:
+  caddyfile:
+    # The same site block as ./Caddyfile. `$$` keeps Compose from substituting
+    # the placeholder itself; Caddy reads BWP_VALIDATOR_DOMAIN from its own
+    # environment.
+    content: |
+      {$$BWP_VALIDATOR_DOMAIN:validator.example.de} {
+        tls {
+          issuer acme https://acme-v02.api.letsencrypt.org/directory
+        }
+
+        # Access logs stay off on purpose: requests carry invoices, which must not
+        # be recorded. Caddy's operational logs contain no request bodies.
+
+        header {
+          Strict-Transport-Security "max-age=31536000"
+          # The server software and its version are nobody's business.
+          -Server
+        }
+
+        # Only the routes the plugins use reach the validator, each with its
+        # method. A route the service gains later stays closed here until it is
+        # added on purpose. The service itself asks for the token on every route
+        # except /health.
+        @api {
+          method GET HEAD
+          path /health
+        }
+        @upload {
+          method POST
+          path /validate /ocr
+        }
+        handle @api {
+          reverse_proxy validator:8080
+        }
+        handle @upload {
+          reverse_proxy validator:8080
+        }
+        handle {
+          respond 404
+        }
+      }
+
+networks:
+  validator-private:
+    driver: bridge
+    internal: true
+  edge:
+    driver: bridge
+
+volumes:
+  caddy-data:
+  caddy-config:

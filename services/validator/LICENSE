@@ -1,0 +1,47 @@
+GNU GENERAL PUBLIC LICENSE
+Version 3, 29 June 2007
+
+Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+Everyone is permitted to copy and distribute verbatim copies
+of this license document, but changing it is not allowed.
+
+This license applies to veraPDF (https://github.com/veraPDF/veraPDF-greenfield-validation)
+and Eclipse Temurin / OpenJDK components included in this container image.
+
+The complete text of the GNU General Public License version 3 is available at:
+https://www.gnu.org/licenses/gpl-3.0.txt
+
+The source code for veraPDF is available at:
+https://github.com/veraPDF/veraPDF-greenfield-validation
+
+The source code for Eclipse Temurin (OpenJDK) is available at:
+https://github.com/adoptium/temurin-build
+
+SUMMARY OF KEY TERMS:
+
+0. This License applies to any program or other work which contains
+a notice placed by the copyright holder saying it may be distributed
+under the terms of this General Public License.
+
+1. You may copy and distribute verbatim copies of the Program's
+source code as you receive it.
+
+2. You may modify your copy or copies of the Program or any portion
+of it, thus forming a work based on the Program, and copy and
+distribute such modifications or work under the terms of Section 1 above.
+
+3. You may copy and distribute the Program (or a work based on it) in
+object code or executable form provided that you also convey the
+machine-readable Corresponding Source, or a written offer to provide it.
+
+4. You may convey verbatim copies of the Program's source code as you
+receive it, in any medium.
+
+DISCLAIMER OF WARRANTY: THE PROGRAM IS PROVIDED "AS IS" WITHOUT WARRANTY
+OF ANY KIND. THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE
+PROGRAM IS WITH YOU.
+
+LIMITATION OF LIABILITY: IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW
+OR AGREED TO IN WRITING WILL ANY COPYRIGHT HOLDER BE LIABLE FOR DAMAGES.
+
+Full licence text: https://www.gnu.org/licenses/gpl-3.0.txt

@@ -1,0 +1,203 @@
+Billworkplace E-Invoice Validator
+Copyright (c) Marco Wick / Billworkplace
+
+The service code of this project (app.py, Dockerfile, Compose files and
+scripts) is free software under the GNU General Public License, Version 3 or
+later; see /opt/validator/LICENSE. Where the source code of every component
+of this image is available is listed in /opt/validator/SOURCES.md.
+
+This product includes third-party software distributed under open-source
+licences. Collected licence texts and original upstream notices are available
+in /opt/validator/licenses/ inside the container image. The original JARs,
+veraPDF installation and operating-system packages also carry notices which
+must be retained. See /opt/validator/licenses/README.md for provenance and
+the distinction between licence texts and corresponding source code.
+
+================================================================================
+1. KoSIT Validationtool
+================================================================================
+Licence:   Apache License, Version 2.0
+Project:   https://github.com/itplr-kosit/validator
+Copyright: Koordinierungsstelle fuer IT-Standards (KoSIT)
+
+Original upstream notice: /opt/validator/licenses/NOTICE-KoSIT-1.6.3.txt
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use this file except in compliance with the License. You may obtain a copy of
+the License at: http://www.apache.org/licenses/LICENSE-2.0
+
+================================================================================
+2. XRechnung Validator Configuration
+================================================================================
+Licence:   Apache License, Version 2.0
+Project:   https://github.com/itplr-kosit/validator-configuration-xrechnung
+Copyright: Koordinierungsstelle fuer IT-Standards (KoSIT)
+
+Original upstream notice: /opt/validator/licenses/NOTICE-XRechnung-2026-08-31.txt
+The EN 16931 validation rules included by this configuration have their own
+EUPL-1.2 licence; see section 14 below.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use this file except in compliance with the License. You may obtain a copy of
+the License at: http://www.apache.org/licenses/LICENSE-2.0
+
+================================================================================
+3. Peppol BIS Billing 3.0 Validator Configuration
+================================================================================
+Licence:   Apache License, Version 2.0
+Project:   https://github.com/itplr-kosit/validator-configuration-bis
+Copyright: Koordinierungsstelle fuer IT-Standards (KoSIT) / OpenPeppol AISBL
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use this file except in compliance with the License. You may obtain a copy of
+the License at: http://www.apache.org/licenses/LICENSE-2.0
+
+================================================================================
+4. Mustang CLI (mustangproject)
+================================================================================
+Licence:   Apache License, Version 2.0
+Project:   https://github.com/ZUGFeRD/mustangproject
+Copyright: Mustangproject contributors / ZUGFeRD community
+
+Original project licence, including its external-component terms:
+/opt/validator/licenses/LICENSE-Mustang-2.26.0.txt
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use this file except in compliance with the License. You may obtain a copy of
+the License at: http://www.apache.org/licenses/LICENSE-2.0
+
+================================================================================
+5. veraPDF Greenfield Validator
+================================================================================
+Licence:   GNU General Public License, Version 3.0 or later (GPL-3.0-or-later)
+           -or- Mozilla Public License, Version 2.0 or later  [dual-licensed]
+Project:   https://verapdf.org/
+Source:    https://github.com/veraPDF/veraPDF-greenfield-validation
+Copyright: veraPDF Consortium
+
+veraPDF is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. Full licence text: /opt/validator/licenses/LICENSE-GPL-3.0.txt
+The alternative MPL text is included at
+/opt/validator/licenses/LICENSE-MPL-2.0.txt. This notice uses the GPLv3+
+distribution option; including the MPL text does not itself change that choice.
+
+veraPDF runs as an independent operating-system process invoked via subprocess
+call. It is not statically or dynamically linked with any other component of
+this container image.
+
+================================================================================
+6. Flask
+================================================================================
+Licence:   BSD 3-Clause License
+Project:   https://flask.palletsprojects.com/
+Copyright: 2010 Pallets
+
+Full licence text: /opt/validator/licenses/LICENSE-BSD-3-Clause.txt
+
+================================================================================
+7. Werkzeug (Flask dependency)
+================================================================================
+Licence:   BSD 3-Clause License
+Project:   https://werkzeug.palletsprojects.com/
+Copyright: 2007 Pallets
+
+Full licence text: /opt/validator/licenses/LICENSE-BSD-3-Clause.txt
+
+================================================================================
+8. gunicorn
+================================================================================
+Licence:   MIT License
+Project:   https://gunicorn.org/
+Copyright: 2009-2024 Benoit Chesneau; 2009-2015 Paul J. Davis
+
+Full licence text: /opt/validator/licenses/LICENSE-MIT.txt
+
+================================================================================
+9. lxml
+================================================================================
+Licence:   BSD 3-Clause License
+Project:   https://lxml.de/
+Copyright: 2004 Infrae; lxml development team and contributors
+
+Full licence text: /opt/validator/licenses/LICENSE-BSD-3-Clause.txt
+
+================================================================================
+10. Eclipse Temurin (OpenJDK)
+================================================================================
+Licence:   GNU General Public License, Version 2.0 with Classpath Exception
+Project:   https://adoptium.net/
+Copyright: Eclipse Foundation; Oracle and/or its affiliates
+
+Full licence text and Classpath Exception:
+/opt/validator/licenses/LICENSE-GPL-2.0-with-classpath-exception.txt
+The Classpath Exception applies to the files designated by their copyright
+holders, not to unrelated GPL software in this image.
+
+================================================================================
+11. Caddy
+================================================================================
+Licence:   Apache License, Version 2.0
+Project:   https://caddyserver.com/
+Copyright: 2015 Matthew Holt and The Caddy Authors
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use this file except in compliance with the License. You may obtain a copy of
+the License at: http://www.apache.org/licenses/LICENSE-2.0
+
+Full licence text for all Apache-2.0 components:
+/opt/validator/licenses/LICENSE-Apache-2.0.txt
+
+================================================================================
+12. Tesseract OCR
+================================================================================
+Licence:   Apache License, Version 2.0
+Project:   https://github.com/tesseract-ocr/tesseract
+Copyright: 2006 Google Inc. and Tesseract contributors
+
+Tesseract is an open-source OCR engine. The tessdata language models for
+German (tesseract-ocr-deu) and English (tesseract-ocr-eng) installed in this
+image are also distributed under the Apache License, Version 2.0.
+
+Tesseract is invoked as an independent operating-system process.
+Full licence text: /opt/validator/licenses/LICENSE-Apache-2.0.txt
+
+================================================================================
+13. poppler-utils
+================================================================================
+Licence:   GNU General Public License, Version 2.0 or later (GPL-2.0-or-later)
+Project:   https://poppler.freedesktop.org/
+Copyright: poppler contributors
+
+poppler-utils is used for PDF-to-image conversion (pdftoppm) as part of the
+OCR pipeline. It is invoked as an independent operating-system process and is
+not statically or dynamically linked with any other component of this image.
+
+Full GPLv2 text: /opt/validator/licenses/LICENSE-GPL-2.0.txt
+
+================================================================================
+14. EN 16931 validation artefacts (included by the scenario configurations)
+================================================================================
+Licence:   European Union Public Licence, Version 1.2 (EUPL-1.2)
+Project:   https://github.com/ConnectingEurope/eInvoicing-EN16931
+Source:    https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.16
+Copyright: European Union and contributors; retain the original file notices
+
+Full licence text: /opt/validator/licenses/LICENSE-EUPL-1.2.txt
+The configuration's Apache-2.0 licence does not replace the licence of these
+included third-party rules.
+
+================================================================================
+15. Saxon-HE and Eclipse JAXB (included in the KoSIT standalone JAR)
+================================================================================
+Saxon-HE: MPL-2.0, Saxonica and contributors
+Project:  https://github.com/Saxonica/Saxon-HE
+Licence:  /opt/validator/licenses/LICENSE-MPL-2.0.txt
+
+Eclipse JAXB: EDL-1.0, Oracle and/or its affiliates and contributors
+Project:  https://github.com/eclipse-ee4j/jaxb-ri
+Licence:  /opt/validator/licenses/LICENSE-EDL-1.0.txt
+
+The upstream KoSIT notice names these dependencies. Keep that original notice
+and the additional notices contained inside the standalone JAR.

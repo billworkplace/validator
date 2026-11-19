@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<report>
+  <buildInformation>
+    <releaseDetails id="core" version="1.28.2" buildDate="2025-07-15T16:07:00Z"></releaseDetails>
+  </buildInformation>
+  <jobs>
+    <job>
+      <item size="48211904">
+        <name>invoice.pdf</name>
+      </item>
+      <taskException type="VALIDATE" isExecuted="true" isSuccess="false">
+        <duration start="1791043436490" finish="1791043496601">00:01:00.111</duration>
+        <exceptionMessage>java.lang.OutOfMemoryError: Java heap space</exceptionMessage>
+      </taskException>
+    </job>
+  </jobs>
+  <batchSummary totalJobs="1" failedToParse="0" encrypted="0" outOfMemory="1" veraExceptions="0">
+    <validationReports compliant="0" nonCompliant="0" failedJobs="1">1</validationReports>
+    <featureReports failedJobs="0">0</featureReports>
+    <repairReports failedJobs="0">0</repairReports>
+  </batchSummary>
+</report>

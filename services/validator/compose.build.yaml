@@ -1,0 +1,8 @@
+# Use with compose.yaml to build on this host instead of pulling a
+# prebuilt Billworkplace validator image. Caddy still comes from upstream.
+services:
+  validator:
+    image: bwp-validator:local
+    build:
+      context: .
+    pull_policy: never

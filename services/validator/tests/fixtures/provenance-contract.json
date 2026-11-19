@@ -1,0 +1,15 @@
+{
+  "contract_version": 2,
+  "stages": [],
+  "validator_version": "kosit+mustang+verapdf",
+  "provenance": {
+    "source": "remote",
+    "manifest": "complete",
+    "tools": {"kosit": "1.6.2", "mustang": "2.23.1", "verapdf": "1.30.1"},
+    "scenarios": {"xrechnung": {"release": "2026-01-31", "version": "3.0.2", "sha256": "6a5a5911a421b25fbc423f62f93f894df7b236f5d73ca4f84bb222a945082704"}, "peppol_bis": {"release": "cc3186a972e74dd5266f1dc3258be7f7aeb17328"}},
+    "rules_sha256": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+    "image": "rev-1",
+    "contract_version": 2,
+    "fingerprint": "aa11bb22cc33dd44ee55ff6600112233445566778899aabbccddeeff00112233"
+  }
+}
