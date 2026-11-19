@@ -1,6 +1,6 @@
 services:
   validator:
-    # A published tag that is never overwritten: the version in services/validator/VERSION, or
+    # A published tag that is never overwritten: the version in the VERSION file, or
     # sha-<commit> of the build (see README, "Image tags").
     image: ghcr.io/billworkplace/validator:${BWP_VALIDATOR_IMAGE_TAG:-2026.11.1}
     container_name: bwp-einvoice-validator

@@ -10,7 +10,7 @@ on:
     tags:
       - 'v*'
     paths:
-      - 'services/validator/**'
+      - '**'
       - '.github/workflows/build-validator.yml'
   workflow_dispatch:
 
@@ -42,10 +42,10 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install -r services/validator/requirements-test.txt
+        run: pip install -r requirements-test.txt
 
       - name: Run tests
-        run: python -m pytest services/validator/tests/ -v
+        run: python -m pytest tests/ -v
 
   build-and-push:
     name: Build & push Docker image
@@ -77,13 +77,13 @@ jobs:
       - name: Read the image version
         id: version
         run: |
-          version="$(tr -d '[:space:]' < services/validator/VERSION)"
+          version="$(tr -d '[:space:]' < VERSION)"
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "services/validator/VERSION must hold a version such as 2026.10.0." >&2
+            echo "VERSION must hold a version such as 2026.10.0." >&2
             exit 1
           fi
           if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v${version}" ]]; then
-            echo "Tag $GITHUB_REF_NAME does not match services/validator/VERSION (${version})." >&2
+            echo "Tag $GITHUB_REF_NAME does not match VERSION (${version})." >&2
             exit 1
           fi
           echo "version=${version}" >> "$GITHUB_OUTPUT"
@@ -94,14 +94,14 @@ jobs:
           IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
         run: |
           if docker buildx imagetools inspect "$IMAGE" >/dev/null 2>&1; then
-            echo "$IMAGE is published already; raise services/validator/VERSION with a change to the image." >&2
+            echo "$IMAGE is published already; raise VERSION with a change to the image." >&2
             exit 1
           fi
 
       - name: Build and push
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
-          context: services/validator
+          context: .
           platforms: linux/amd64
           push: true
           tags: |

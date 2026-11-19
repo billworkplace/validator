@@ -25,6 +25,11 @@ from pathlib import Path
 
 SERVICE = Path(__file__).parents[1]
 REPO = SERVICE.parents[1]
+# The service lives in services/validator of its development repository and
+# at the root of the public one; the build workflow follows that layout.
+FLAT = (SERVICE / ".github" / "workflows" / "build-validator.yml").is_file()
+WORKFLOW = (SERVICE if FLAT else REPO) / ".github" / "workflows" / "build-validator.yml"
+SERVICE_PREFIX = "" if FLAT else "services/validator/"
 
 
 class LauncherTest(unittest.TestCase):
@@ -203,10 +208,10 @@ class WorkflowTest(unittest.TestCase):
     """B15: the test job installs pytest itself."""
 
     def test_the_test_job_installs_its_declared_test_requirements(self) -> None:
-        workflow = (REPO / ".github/workflows/build-validator.yml").read_text()
+        workflow = WORKFLOW.read_text()
         install = re.search(r"- name: Install dependencies\n\s+run: (.+)", workflow)
         self.assertIsNotNone(install)
-        self.assertIn("-r services/validator/requirements-test.txt", install.group(1))
+        self.assertIn(f"-r {SERVICE_PREFIX}requirements-test.txt", install.group(1))
         requirements = (SERVICE / "requirements-test.txt").read_text()
         self.assertIn("-r requirements.txt", requirements)
         self.assertRegex(requirements, r"(?m)^pytest==\d")
@@ -287,7 +292,7 @@ class ImagePinTest(unittest.TestCase):
                 self.assertRegex(image, self.DIGEST, image)
 
     def test_the_workflow_publishes_version_and_commit_tags(self) -> None:
-        workflow = (REPO / ".github" / "workflows" / "build-validator.yml").read_text()
+        workflow = WORKFLOW.read_text()
         self.assertIn(":${{ steps.version.outputs.version }}", workflow)
         self.assertIn(":sha-${{ steps.version.outputs.sha }}", workflow)
         self.assertIn("Refuse to overwrite a published version", workflow)
