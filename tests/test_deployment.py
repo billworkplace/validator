@@ -297,6 +297,15 @@ class ImagePinTest(unittest.TestCase):
         self.assertIn(":sha-${{ steps.version.outputs.sha }}", workflow)
         self.assertIn("Refuse to overwrite a published version", workflow)
 
+    def test_a_published_image_names_its_version_and_revision(self) -> None:
+        workflow = WORKFLOW.read_text()
+        self.assertIn("IMAGE_VERSION=${{ steps.version.outputs.version }}", workflow)
+        self.assertIn("IMAGE_REVISION=${{ github.sha }}", workflow)
+        dockerfile = (SERVICE / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn('org.opencontainers.image.version="${IMAGE_VERSION}"', dockerfile)
+        self.assertIn('org.opencontainers.image.revision="${IMAGE_REVISION}"', dockerfile)
+        self.assertIn("COPY VERSION /opt/validator/VERSION", dockerfile)
+
 
 class LicenseNoticeTest(unittest.TestCase):
     """The image retains the notices of its pinned tools and rule sets."""
@@ -341,6 +350,24 @@ class LicenseNoticeTest(unittest.TestCase):
         for filename in filenames:
             self.assertTrue((SERVICE / "licenses" / filename).is_file(), filename)
         self.assertIn("COPY licenses/ /opt/validator/licenses/", (SERVICE / "Dockerfile").read_text())
+
+    def test_every_licence_file_is_named_in_the_notice_and_the_provenance_list(self) -> None:
+        notice = (SERVICE / "NOTICE").read_text(encoding="utf-8")
+        provenance = (SERVICE / "licenses" / "README.md").read_text(encoding="utf-8")
+        for path in sorted((SERVICE / "licenses").glob("*.txt")):
+            self.assertIn(f"/opt/validator/licenses/{path.name}", notice, path.name)
+            self.assertIn(f"`{path.name}`", provenance, path.name)
+
+    def test_the_components_inside_the_mustang_jar_are_listed(self) -> None:
+        notice = (SERVICE / "NOTICE").read_text(encoding="utf-8")
+        sources = (SERVICE / "SOURCES.md").read_text(encoding="utf-8")
+        for component in ("Saxon-HE", "Rhino", "veraPDF libraries", "logback", "Janino", "dom4j", "StAX Utilities", "SLF4J", "FreeSans", "Source Sans Pro", "Source Serif Pro", "Liberation Sans"):
+            self.assertIn(component, notice, component)
+            self.assertIn(component, sources, component)
+        label = re.search(r'image\.licenses="([^"]+)"', (SERVICE / "Dockerfile").read_text(encoding="utf-8"))
+        self.assertIsNotNone(label)
+        for licence in ("GPL-3.0-or-later", "MPL-2.0", "EPL-2.0", "EDL-1.0", "OFL-1.1", "BSD-3-Clause", "MIT", "Apache-2.0"):
+            self.assertIn(licence, label.group(1))
 
     def test_copyleft_texts_and_classpath_exception_remain_distinct(self) -> None:
         texts = {

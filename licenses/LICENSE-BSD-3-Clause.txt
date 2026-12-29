@@ -4,6 +4,7 @@ This license applies to the following components included in this container imag
 - Flask        (Copyright 2010 Pallets — https://flask.palletsprojects.com/)
 - Werkzeug     (Copyright 2007 Pallets — https://werkzeug.palletsprojects.com/)
 - lxml         (Copyright 2004 Infrae; lxml development team — https://lxml.de/)
+- StAX Utilities, inside the Mustang CLI JAR (Copyright 2004 Christian Niles, unit12.net)
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are met:

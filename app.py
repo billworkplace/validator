@@ -314,10 +314,12 @@ def _kill_group(proc: subprocess.Popen[bytes]) -> None:
             pass
 
 
-# HotSpot's AVX-512 Base64 decoder writes past its output buffer on some
-# x86-64 CPUs (CVE-2026-114938, OpenJDK 17.0.6 and later). Every JVM a tool
-# starts runs without that intrinsic, whatever JAVA_TOOL_OPTIONS the
-# deployment sets; the flag exists on every architecture.
+# HotSpot's AVX-512 Base64 decoder wrote past its output buffer on some
+# x86-64 CPUs (CVE-2026-114938, OpenJDK 17.0.6 and later). The pinned base
+# image carries the fix (17.0.21.1); the intrinsic stays off as a second line
+# of defence for images built on an older base. Every JVM a tool starts runs
+# without it, whatever JAVA_TOOL_OPTIONS the deployment sets; the flag exists
+# on every architecture.
 JVM_REQUIRED_OPTION = "-XX:-UseBASE64Intrinsics"
 
 
@@ -596,11 +598,27 @@ def _kosit_scenario_for(specification_id: str) -> str:
     return ""
 
 
+def _auto_is_peppol(file_path: Path) -> bool:
+    """Whether an "auto" request belongs to the Peppol rules.
+
+    BT-24 decides first: an XRechnung or EN 16931 profile keeps the XRechnung
+    rules although the business process (ProfileID) is the usual Peppol one.
+    Only without a known BT-24 the Peppol identifiers anywhere in the header
+    decide.
+    """
+    family = _profile_family(_specification_id(file_path))
+    if family == "peppol_bis":
+        return True
+    if family != "unknown":
+        return False
+    return _looks_like_peppol(file_path)
+
+
 def _scenario_path(scenario: str, file_path: Path) -> Path | None:
     """Locate the immutable KoSIT configuration for the requested profile."""
     if scenario in {"peppol", "peppol-bis", "peppol-bis-billing-3"}:
         return SCENARIOS_PEPPOL if SCENARIOS_PEPPOL.is_file() else None
-    if scenario == "auto" and SCENARIOS_PEPPOL.is_file() and _looks_like_peppol(file_path):
+    if scenario == "auto" and SCENARIOS_PEPPOL.is_file() and _auto_is_peppol(file_path):
         return SCENARIOS_PEPPOL
     if scenario in {"auto", "xrechnung", "en16931", "zugferd", "factur-x"}:
         return SCENARIOS_XR if SCENARIOS_XR.is_file() else None
@@ -610,6 +628,8 @@ def _scenario_path(scenario: str, file_path: Path) -> Path | None:
 # ── Mustang report ─────────────────────────────────────────────────────
 
 _LOCATION_STEP = re.compile(r"/(?:(?:\*|[A-Za-z][\w.-]*):)?([A-Za-z][\w.-]*)((?:\[[^\]]*\])*)")
+# Mustang 2.27 names some elements as Q{namespace}name instead of prefix:name.
+_LOCATION_NAMESPACE = re.compile(r"/Q\{[^}]*\}")
 _AREA_BY_ELEMENT = {
     "SellerTradeParty": "seller",
     "SellerTaxRepresentativeTradeParty": "seller",
@@ -629,7 +649,7 @@ _LINE_ELEMENTS = {"IncludedSupplyChainTradeLineItem", "InvoiceLine", "CreditNote
 def _location_area(location: str) -> tuple[str, int]:
     """Summarise an XPath location as a document area (seller, buyer, line …) and line number."""
     area = "document"
-    for name, predicates in _LOCATION_STEP.findall(location or ""):
+    for name, predicates in _LOCATION_STEP.findall(_LOCATION_NAMESPACE.sub("/", location or "")):
         if name in _LINE_ELEMENTS:
             numbers = re.findall(r"\[(\d+)\]", predicates)
             return "line", int(numbers[-1]) if numbers else 0
@@ -640,13 +660,14 @@ def _location_area(location: str) -> tuple[str, int]:
 
 def _mustang_finding(node: Any, section: str) -> dict[str, Any]:
     raw = " ".join("".join(node.itertext()).split())
-    source_match = re.search(r"\bfrom\s+(/\S+?)\)?\s*$", raw)
+    # "[ID rule] from /file)" at the end; since 2.27 "([ID rule] from /file)".
+    source_match = re.search(r"\(?\bfrom\s+(/\S+?)\)?\s*$", raw)
     source = source_match.group(1) if source_match else ""
     if source_match:
         raw = raw[: source_match.start()].rstrip()
     id_match = re.search(r"\[ID\s+([^\]]+)\]", raw)
     message_id = id_match.group(1).strip() if id_match else ""
-    text = re.sub(r"\[ID\s+[^\]]+\]", "", raw).strip()
+    text = re.sub(r"\(?\[ID\s+[^\]]+\]", "", raw).strip()
     rule_match = re.match(r"^\[([A-Za-z][A-Za-z0-9-]*)\]\s*-?\s*", text)
     rule_id = rule_match.group(1) if rule_match else message_id
     if rule_match:
@@ -671,6 +692,7 @@ def _mustang_finding(node: Any, section: str) -> dict[str, Any]:
     }
 
 
+_PDFA_PROFILE = re.compile(r"PDF/A-(\w+)")
 _PDFA_RESULT = re.compile(r"ValidationResult \[flavour=(\w+),.*isCompliant=false\]", re.S)
 _PDFA_ASSERTION = re.compile(
     r"TestAssertion \[ruleId=RuleId \[specification=([^,\]]+), clause=([\w.]+), testNumber=(\d+)\], "
@@ -678,12 +700,36 @@ _PDFA_ASSERTION = re.compile(
 )
 
 
-def _pdfa_findings(text: str) -> list[dict[str, Any]]:
-    """Findings from the veraPDF result Mustang writes as text into <pdf>.
+def _pdfa_findings(container: Any) -> list[dict[str, Any]]:
+    """Findings from the veraPDF result in the <pdf> part.
 
-    One error per failed rule, with the number of places it failed at in the
-    listed assertions (Mustang lists a limited number of them).
+    One error per failed rule, with the number of places it failed at. Since
+    2.27 Mustang includes veraPDF's own XML report; earlier versions write the
+    result as text and list a limited number of assertions.
     """
+    reports = list(container.iter("validationReport"))
+    if not reports:
+        return _pdfa_text_findings("".join(container.itertext()))
+    findings = []
+    for report in reports:
+        if (report.get("isCompliant") or "").strip().lower() != "false":
+            continue
+        flavour = _PDFA_PROFILE.search(report.get("profileName") or "")
+        rules: dict[str, dict[str, Any]] = {}
+        for node in report.iter("rule"):
+            if node.get("status") != "failed":
+                continue
+            failed = node.get("failedChecks") or ""
+            rules[f"{node.get('clause') or ''}-{node.get('testNumber') or ''}"] = {
+                "specification": (node.get("specification") or "").strip(),
+                "message": " ".join((node.findtext("description") or "").split()),
+                "count": int(failed) if failed.isdecimal() else 1,
+            }
+        findings.extend(_pdfa_rule_findings(flavour.group(1).upper() if flavour else "", rules))
+    return findings
+
+
+def _pdfa_text_findings(text: str) -> list[dict[str, Any]]:
     result = _PDFA_RESULT.search(text)
     if result is None:
         return []
@@ -694,6 +740,11 @@ def _pdfa_findings(text: str) -> list[dict[str, Any]]:
         if rule not in rules:
             rules[rule] = {"specification": specification.strip(), "message": " ".join(message.split()), "count": 0}
         rules[rule]["count"] += 1
+    return _pdfa_rule_findings(flavour, rules)
+
+
+def _pdfa_rule_findings(flavour: str, rules: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    label = f"PDF/A-{flavour}" if flavour else "PDF/A"
     findings = []
     for rule, data in rules.items():
         count = f" ({data['count']} occurrences)" if data["count"] > 1 else ""
@@ -702,7 +753,7 @@ def _pdfa_findings(text: str) -> list[dict[str, Any]]:
             "type": 0,
             "rule_id": rule,
             "message_id": rule,
-            "text": f"PDF/A-{flavour}: {data['message']}{count}",
+            "text": f"{label}: {data['message']}{count}",
             "location": "",
             "area": "document",
             "line": 0,
@@ -769,7 +820,7 @@ def _parse_mustang_report(stdout: bytes) -> dict[str, Any] | None:
             for node in nodes:
                 findings.append(_mustang_finding(node, section))
             if section == "pdf" and not nodes:
-                findings.extend(_pdfa_findings("".join(container.itertext())))
+                findings.extend(_pdfa_findings(container))
     top_messages = root.find("messages")
     if top_messages is not None:
         for node in top_messages.iter("error", "warning", "notice"):
@@ -1263,6 +1314,27 @@ class EmbeddedXmlTooLarge(Exception):
 
 
 _STREAM_START = re.compile(rb"stream\r?\n")
+# A direct /Length; "/Length 12 0 R" points elsewhere and is not taken.
+_STREAM_LENGTH = re.compile(rb"/Length\s+(\d+)\b(?!\s+\d+\s+R)")
+
+
+def _stream_payload(raw: bytes, start: int, end: int, dictionary: bytes) -> bytes:
+    """The bytes of a stream between its `stream` line and `endstream`.
+
+    A direct /Length is taken when only whitespace follows it, as a PDF
+    reader reads the stream by its length. Without one, only the last byte
+    is dropped when it is a CR or LF: the end-of-line marker a writer puts in
+    front of `endstream`. Compressed data may itself end in a CR or LF byte,
+    which belongs to the stream; a CR left over from a CRLF marker comes
+    after the end of every encoding the scan decodes and changes nothing.
+    """
+    body = raw[start:end]
+    length = _STREAM_LENGTH.search(dictionary)
+    if length is not None:
+        size = int(length.group(1))
+        if size <= len(body) and not body[size:].strip(b"\r\n\t\f\x00 "):
+            return body[:size]
+    return body[:-1] if body.endswith((b"\n", b"\r")) else body
 
 
 def _embedded_xml_bytes(pdf_path: Path) -> bytes | None:
@@ -1311,7 +1383,7 @@ def _embedded_xmls(pdf_path: Path):  # noqa: ANN202 - generator of bytes
 
     remaining = EMBEDDED_XML_MAX_BYTES
     for start, end in (attachments + others)[:EMBEDDED_XML_MAX_CANDIDATES]:
-        payload = raw[start:end].rstrip(b"\r\n")
+        payload = _stream_payload(raw, start, end, _stream_dictionary(raw, start))
         if _looks_like_xml(payload):
             yield payload
             continue
@@ -1600,7 +1672,7 @@ def _pdf_scan_verdicts(pdf_path: Path) -> dict[str, str]:
                 end = len(raw)
             position = end + len(b"endstream")
             dictionary = _stream_dictionary(raw, match.start())
-            data = raw[match.end():end].rstrip(b"\r\n")
+            data = _stream_payload(raw, match.end(), end, dictionary)
             if _stream_declares_dtd(data, _stream_filters(dictionary), _stream_predictor(dictionary), budget):
                 if re.search(rb"/Type\s*/EmbeddedFile\b", dictionary):
                     attachment_hit = True
@@ -1704,6 +1776,18 @@ def _embedded_xml_matches(pdf_path: Path, xml_path: Path) -> bool | None:
     if embedded_hash is None or separate_hash is None:
         return None
     return embedded_hash == separate_hash
+
+
+def _mustang_input(kind: str, upload: Path, xml_upload: Path | None) -> Path:
+    """The file Mustang judges: the upload, or the XML sent next to a plain PDF.
+
+    Mustang expects ZUGFeRD metadata and an attached invoice in every PDF. An
+    XRechnung is an XML file; the PDF next to it is only its readable copy and
+    would fail a valid invoice.
+    """
+    if kind == "pdf" and xml_upload is not None and _embedded_xml_bytes(upload) is None:
+        return xml_upload
+    return upload
 
 
 # ── HTTP ───────────────────────────────────────────────────────────────
@@ -2330,6 +2414,13 @@ def _upfront_verdicts(kind: str, upload: Path, xml_upload: Path | None) -> dict[
         if stage_id not in verdicts:
             logger.warning("validate: refused a PDF for %s: %s", stage_id, message)
             verdicts[stage_id] = _refused_stage(stage_id, message)
+    # The accompanying XML refused above must not reach Mustang either.
+    if (
+        "kosit_schematron" in verdicts
+        and "mustang_zugferd" not in verdicts
+        and _mustang_input(kind, upload, xml_upload) == xml_upload
+    ):
+        verdicts["mustang_zugferd"] = _refused_stage("mustang_zugferd", DOCTYPE_REFUSED)
     return verdicts
 
 
@@ -2361,7 +2452,8 @@ def _run_stages(
             stages.append(_run_kosit(upload, scenario, budget))
         elif xml_upload is not None:
             # PDF with an accompanying extracted XML (sent by the PHP client).
-            # Run KoSIT on the XML, Mustang and veraPDF on the PDF.
+            # Run KoSIT on the XML, veraPDF on the PDF, Mustang on the PDF
+            # when it carries the invoice, else on the XML.
             separate_xml = xml_upload
             logger.info("validate: running KoSIT on provided XML (%d bytes)", xml_upload.stat().st_size)
             stages.append(_run_kosit(xml_upload, scenario, budget))
@@ -2371,7 +2463,7 @@ def _run_stages(
         if "mustang_zugferd" in verdicts:
             stages.append(verdicts["mustang_zugferd"])
         else:
-            mustang_stage = _run_mustang(upload, budget)
+            mustang_stage = _run_mustang(_mustang_input(kind, upload, xml_upload), budget)
             if separate_xml is not None:
                 # Advisory cross-check: KoSIT judged the separate XML, Mustang the
                 # PDF. If the two carry different content, both verdicts are about

@@ -1,7 +1,7 @@
 MIT License
 
 This license applies to the following components included in this container image:
-- gunicorn  (Copyright 2009-2024 Benoit Chesneau; 2009-2015 Paul J. Davis)
+- gunicorn  (Copyright 2009-2026 Benoit Chesneau; 2009-2015 Paul J. Davis)
              https://gunicorn.org/
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

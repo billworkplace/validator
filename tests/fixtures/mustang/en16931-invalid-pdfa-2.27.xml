@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<validation filename="invoice.pdf" datetime="2026-12-29 18:55:47">
+  <pdf> 
+    <report> 
+      <buildInformation> 
+        <releaseDetails id="validation-model-jakarta" version="1.30.4" buildDate="2026-11-09T13:32:00Z"/>  
+        <releaseDetails id="core-jakarta" version="1.30.4" buildDate="2026-11-09T13:10:00Z"/> 
+      </buildInformation>  
+      <jobs> 
+        <job> 
+          <item size="67534"> 
+            <name>invoice.pdf</name> 
+          </item>  
+          <validationReport jobEndStatus="normal" profileName="PDF/A-3b validation profile" statement="PDF file is not compliant with Validation Profile requirements." isCompliant="false"> 
+            <details passedRules="145" failedRules="1" passedChecks="3724" failedChecks="2"> 
+              <rule specification="ISO 19005-3:2012" clause="6.8" testNumber="3" status="failed" failedChecks="2"> 
+                <description>The file specification dictionary shall contain key AFRelationship of type Name identifying the relationship between the embedded file and the content of the document</description>  
+                <object>CosFileSpecification</object>  
+                <test>AFRelationship != null</test>  
+                <check status="failed"> 
+                  <context>root/EmbeddedFiles[0]</context>  
+                  <errorMessage>The file specification dictionary for an embedded file does not contain the AFRelationship key or it has invalid value type</errorMessage> 
+                </check>  
+                <check status="failed"> 
+                  <context>root/indirectObjects[18](3 0)/directObject[0]</context>  
+                  <errorMessage>The file specification dictionary for an embedded file does not contain the AFRelationship key or it has invalid value type</errorMessage> 
+                </check> 
+              </rule> 
+            </details> 
+          </validationReport>  
+          <duration start="1798570548048" finish="1798570550359">00:00:02.311</duration> 
+        </job> 
+      </jobs>  
+      <batchSummary totalJobs="1" failedToParse="0" encrypted="0" outOfMemory="0" veraExceptions="0"> 
+        <validationReports compliant="0" nonCompliant="1" failedJobs="0">1</validationReports>  
+        <featureReports failedJobs="0">0</featureReports>  
+        <repairReports failedJobs="0">0</repairReports>  
+        <duration start="1798570550477" finish="1798570550478">00:00:00.001</duration> 
+      </batchSummary> 
+    </report>  
+    <info>
+      <signature>unknown</signature>
+      <duration unit="ms">3000</duration>
+    </info>
+    <summary status="invalid"/>
+  </pdf>  
+  <xml>
+    <info>
+      <version>2</version>
+      <profile>urn:cen.eu:en16931:2017</profile>
+      <validator version="2.27.0"/>
+      <rules>
+        <fired>237</fired>
+        <failed>4</failed>
+      </rules>
+      <duration unit="ms">3718</duration>
+    </info>
+    <messages>
+      <notice type="27" location="/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice[1]/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}ExchangedDocumentContext[1]" criterion="ram:BusinessProcessSpecifiedDocumentContextParameter/ram:ID">[PEPPOL-EN16931-R001]-Business process MUST be provided. ([ID PEPPOL-EN16931-R001] from /xslt/XR_30/XRechnung-CII-validation.xsl)</notice>  
+      <notice type="27" location="/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice[1]" criterion="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerReference[boolean(normalize-space(.))]">[BR-DE-15] Das Element "Buyer reference" (BT-10) muss übermittelt werden. ([ID BR-DE-15] from /xslt/XR_30/XRechnung-CII-validation.xsl)</notice>  
+      <notice type="27" location="/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice[1]/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}ExchangedDocumentContext[1]" criterion="ram:GuidelineSpecifiedDocumentContextParameter/ram:ID = $XR-CIUS-ID or                     ram:GuidelineSpecifiedDocumentContextParameter/ram:ID = $XR-EXTENSION-ID or                     ram:GuidelineSpecifiedDocumentContextParameter/ram:ID = $XR-CVD-ID">[BR-DE-21] Das Element "Specification identifier" (BT-24) soll syntaktisch der Kennung des Standards XRechnung entsprechen. ([ID BR-DE-21] from /xslt/XR_30/XRechnung-CII-validation.xsl)</notice>  
+      <notice type="27" location="/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice[1]/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}SupplyChainTradeTransaction[1]" criterion="               ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime               or ram:ApplicableHeaderTradeSettlement/ram:BillingSpecifiedPeriod               or (every $line in ram:IncludedSupplyChainTradeLineItem               satisfies $line/ram:SpecifiedLineTradeSettlement/ram:BillingSpecifiedPeriod)">[BR-DE-TMP-32] Eine Rechnung sollte zur Angabe des Liefer-/Leistungsdatums entweder BT-72 "Actual delivery date", BG-14 "Invoicing period" oder in jeder Rechnungsposition BG-26 "Invoice line period" enthalten. ([ID BR-DE-TMP-32] from /xslt/XR_30/XRechnung-CII-validation.xsl)</notice>  
+      <warning type="10">Arithmetical issue:Payable total in XML is 120.62, but calculated total is 120.61 with tax basis 109.90 and with positions 109.90 = 25.18 + 84.72 and rounding amount 0.00</warning> 
+    </messages>
+    <summary status="valid"/>
+  </xml>
+  <messages></messages>
+  <summary status="valid"/>
+</validation>
+

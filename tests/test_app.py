@@ -58,6 +58,29 @@ class ValidatorAppTest(unittest.TestCase):
 
         self.assertEqual(validator.SCENARIOS_PEPPOL, validator._scenario_path("auto", invoice))
 
+    def test_auto_scenario_keeps_xrechnung_with_the_peppol_business_process(self) -> None:
+        validator.SCENARIOS_XR.parent.mkdir(parents=True)
+        validator.SCENARIOS_PEPPOL.parent.mkdir(parents=True)
+        validator.SCENARIOS_XR.touch()
+        validator.SCENARIOS_PEPPOL.touch()
+        invoice = self.root / "invoice.xml"
+        invoice.write_text(
+            "<Invoice><CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</CustomizationID>"
+            "<ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</ProfileID></Invoice>"
+        )
+
+        self.assertEqual(validator.SCENARIOS_XR, validator._scenario_path("auto", invoice))
+
+    def test_auto_scenario_without_a_known_profile_follows_the_peppol_identifiers(self) -> None:
+        validator.SCENARIOS_XR.parent.mkdir(parents=True)
+        validator.SCENARIOS_PEPPOL.parent.mkdir(parents=True)
+        validator.SCENARIOS_XR.touch()
+        validator.SCENARIOS_PEPPOL.touch()
+        invoice = self.root / "invoice.xml"
+        invoice.write_text("<Invoice><ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</ProfileID></Invoice>")
+
+        self.assertEqual(validator.SCENARIOS_PEPPOL, validator._scenario_path("auto", invoice))
+
     def test_explicit_xrechnung_scenario_is_not_overridden_by_peppol_detection(self) -> None:
         validator.SCENARIOS_XR.parent.mkdir(parents=True)
         validator.SCENARIOS_PEPPOL.parent.mkdir(parents=True)
@@ -116,6 +139,9 @@ class ValidatorAppTest(unittest.TestCase):
         exactly once — the plugin used to send two requests and throw the second
         Mustang run away.
         """
+        hybrid = self.root.parent / f"{self.root.name}-hybrid.pdf"
+        self.addCleanup(hybrid.unlink)
+        self._write_pdf_with_attachment(hybrid, b"<Invoice/>")
         kosit_calls: list[str] = []
         mustang_calls: list[str] = []
 
@@ -135,7 +161,7 @@ class ValidatorAppTest(unittest.TestCase):
             response = self.client.post(
                 "/validate",
                 data={
-                    "file": (io.BytesIO(b"%PDF-1.7 hybrid"), "invoice.pdf"),
+                    "file": (io.BytesIO(hybrid.read_bytes()), "invoice.pdf"),
                     "xml": (io.BytesIO(b"<Invoice/>"), "invoice.xml"),
                     "kind": "pdf",
                 },
@@ -150,6 +176,53 @@ class ValidatorAppTest(unittest.TestCase):
         stages = {stage["id"]: stage for stage in response.json["stages"]}
         self.assertEqual("valid", stages["mustang_zugferd"]["pdf_status"])
         self.assertIn("pdfa3b", stages)
+
+    def _mustang_input(self, pdf: bytes, xml: bytes | None) -> tuple[list[bytes], dict]:
+        """What Mustang is given for a kind=pdf request, and the stages of the answer."""
+        seen: list[bytes] = []
+
+        def fake_mustang(path, *args):  # noqa: ANN001, ANN002, ANN202 - test double
+            seen.append(path.read_bytes())
+            return validator._stage("mustang_zugferd", "passed")
+
+        data: dict = {"file": (io.BytesIO(pdf), "invoice.pdf"), "kind": "pdf"}
+        if xml is not None:
+            data["xml"] = (io.BytesIO(xml), "invoice.xml")
+        with patch.object(validator, "_run_kosit", return_value=validator._stage("kosit_schematron", "passed")), patch.object(
+            validator, "_run_mustang", side_effect=fake_mustang
+        ), patch.object(validator, "_run_verapdf", return_value=validator._stage("pdfa3b", "passed")):
+            response = self.client.post("/validate", data=data, content_type="multipart/form-data")
+        return seen, {stage["id"]: stage for stage in response.json["stages"]}
+
+    def test_mustang_judges_the_xml_when_the_pdf_carries_no_invoice(self) -> None:
+        """An XRechnung is an XML file with a plain PDF next to it.
+
+        Mustang looks for ZUGFeRD metadata in every PDF it is given, so the
+        plain PDF failed a valid invoice.
+        """
+        plain = (
+            b"%PDF-1.7\n1 0 obj\n<< /Type /Metadata /Subtype /XML >>\nstream\n"
+            b"<?xpacket begin=''?><x:xmpmeta xmlns:x='adobe:ns:meta/'/>\nendstream\nendobj\n%%EOF"
+        )
+        seen, stages = self._mustang_input(plain, b"<Invoice/>")
+
+        self.assertEqual([b"<Invoice/>"], seen)
+        self.assertIsNone(stages["mustang_zugferd"]["embedded_xml_matches"])
+        self.assertIn("pdfa3b", stages, "The PDF itself is still checked for PDF/A.")
+
+    def test_mustang_keeps_judging_a_pdf_that_came_without_an_xml(self) -> None:
+        plain = b"%PDF-1.7\nno attachment here\n%%EOF"
+        seen, _ = self._mustang_input(plain, None)
+
+        self.assertEqual([plain], seen)
+
+    def test_mustang_never_gets_an_accompanying_xml_with_a_doctype(self) -> None:
+        seen, stages = self._mustang_input(b"%PDF-1.7\nno attachment here\n%%EOF", b'<!DOCTYPE a SYSTEM "x"><Invoice/>')
+
+        self.assertEqual([], seen)
+        self.assertEqual("failed", stages["kosit_schematron"]["status"])
+        self.assertEqual("failed", stages["mustang_zugferd"]["status"])
+        self.assertEqual([validator.DOCTYPE_REFUSED], stages["mustang_zugferd"]["messages"])
 
     def test_the_response_and_health_declare_the_contract_version(self) -> None:
         with patch.object(validator, "_run_kosit", return_value=validator._stage("kosit_schematron", "passed")), patch.object(
@@ -318,6 +391,18 @@ class ProfileContractTest(unittest.TestCase):
         self.assertTrue(stage["messages"][0].startswith("6.2.11.7.2-1: PDF/A-3U: The Font dictionary of all fonts"), stage["messages"][0])
         self.assertTrue(stage["messages"][0].endswith("(3 occurrences)"), stage["messages"][0])
         self.assertEqual(2, len(stage["notices"]))
+
+    def test_mustang_2_27_reports_read_like_those_of_earlier_versions(self) -> None:
+        # 2.27.0 puts the rule and its file in parentheses, writes the veraPDF
+        # result of the PDF part as XML and names elements as Q{namespace}name.
+        for name in ("en16931-invalid-xml-2.27.xml", "en16931-invalid-pdfa-2.27.xml"):
+            report = validator._parse_mustang_report((FIXTURES / "mustang" / name).read_bytes())
+            assert report is not None
+            for finding in report["findings"]:
+                self.assertNotRegex(finding["text"], r"\($|\[ID |/xslt/", name)
+        pdf_errors = [f for f in report["findings"] if f["section"] == "pdf"]
+        self.assertEqual(1, len(pdf_errors))
+        self.assertTrue(pdf_errors[0]["text"].endswith("the content of the document (2 occurrences)"), pdf_errors[0]["text"])
 
     def test_binding_xrechnung_warnings_are_kept_as_warnings(self) -> None:
         report = validator._parse_mustang_report((FIXTURES / "mustang" / "xrechnung-invalid.xml").read_bytes())

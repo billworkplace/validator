@@ -33,6 +33,9 @@
     { "location": "/rsm:CrossIndustryInvoice", "area": "document", "line": 0 },
     { "location": "/Invoice/cac:InvoiceLine[2]/cac:Item[1]", "area": "line", "line": 2 },
     { "location": "/Invoice/cac:AccountingSupplierParty[1]/cac:Party[1]", "area": "seller", "line": 0 },
+    { "location": "/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice[1]/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}SupplyChainTradeTransaction[1]/Q{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}IncludedSupplyChainTradeLineItem[3]/Q{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}SpecifiedTradeProduct[1]", "area": "line", "line": 3 },
+    { "location": "/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice[1]/Q{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}SupplyChainTradeTransaction[1]/Q{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}ApplicableHeaderTradeAgreement[1]/Q{urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100}SellerTradeParty[1]", "area": "seller", "line": 0 },
+    { "location": "/Q{http://example.org/ns}Invoice[1]/Q{http://example.org/ns}AccountingCustomerParty[1]", "area": "buyer", "line": 0 },
     { "location": "", "area": "document", "line": 0 }
   ],
   "mustang_reports": {
@@ -50,6 +53,16 @@
       "status": "valid", "profile": "urn:cen.eu:en16931:2017", "pdf_status": "invalid",
       "errors": 1, "warnings": 0, "notices": 2,
       "first_error": { "rule_id": "6.2.11.7.2-1", "message_id": "6.2.11.7.2-1", "type": 0, "area": "document", "source": "ISO 19005-3:2012", "text_starts_with": "PDF/A-3U: The Font dictionary of all fonts shall define the map" }
+    },
+    "en16931-invalid-xml-2.27.xml": {
+      "status": "invalid", "profile": "urn:cen.eu:en16931:2017", "pdf_status": "",
+      "errors": 4, "warnings": 0, "notices": 3,
+      "first_error": { "rule_id": "BR-CO-16", "message_id": "BR-CO-16", "type": 4, "area": "settlement", "source": "/xslt/ZF_260/FACTUR-X_EN16931.xslt", "text_starts_with": "Amount due for payment (BT-115) = Invoice total amount with VAT" }
+    },
+    "en16931-invalid-pdfa-2.27.xml": {
+      "status": "valid", "profile": "urn:cen.eu:en16931:2017", "pdf_status": "invalid",
+      "errors": 1, "warnings": 1, "notices": 4,
+      "first_error": { "rule_id": "6.8-3", "message_id": "6.8-3", "type": 0, "area": "document", "source": "ISO 19005-3:2012", "text_starts_with": "PDF/A-3B: The file specification dictionary shall contain key AFRelationship" }
     },
     "en16931-valid-notices.xml": {
       "status": "valid", "profile": "urn:cen.eu:en16931:2017", "pdf_status": "",

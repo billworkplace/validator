@@ -1,26 +1,24 @@
 # Billworkplace PRO — self-hosted e-invoice validator container.
 # Every productive artifact is pinned. Uploaded documents are handled only in /tmp.
 # Pinned by digest (multi-arch index of the tag); update tag and digest together.
-FROM eclipse-temurin:17.0.19_10-jre-jammy@sha256:1e38389ecd9e5c444e40d4385be4a4a5f56a836a38a6e41c099810c32ec1c595
+FROM eclipse-temurin:17.0.21.1_2-jre-jammy@sha256:5a08413e590b6e5a47435cd77447bd965c76317a627dcc9b8239a43db5bde096
 
 ARG KOSIT_VERSION=1.6.3
 ARG KOSIT_SHA256=799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9
 ARG XRECHNUNG_RELEASE=2026-08-31
 ARG XRECHNUNG_VERSION=3.0.2
 ARG XRECHNUNG_SHA256=2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8
-ARG MUSTANG_VERSION=2.26.0
-ARG MUSTANG_SHA256=42d7868cb68264874a7b8cab4c3587b03b23ccc7cd72373da917f66758bb9736
-ARG VERAPDF_VERSION=1.30.2
+ARG MUSTANG_VERSION=2.27.0
+ARG MUSTANG_SHA256=b1e6b4acc5ff0ea9458d3c57f21291f2614560a10e9ac9bb47df826b5b7641b0
+ARG VERAPDF_VERSION=1.30.4
 ARG VERAPDF_GPG_FINGERPRINT=13DD102B4DD69354D12DE5A83184863278B17FE7
-ARG PEPPOL_BIS_RELEASE=cc3186a972e74dd5266f1dc3258be7f7aeb17328
+ARG PEPPOL_BIS_RELEASE=f5d43f6656d6b202eca2edf7cd9180090c1f763b
 # Git tree of that commit; update together with the commit.
-ARG PEPPOL_BIS_TREE=d7fd5ccf0753f019db00245ec14572f733733bf0
-# Optional build identity (e.g. a git revision) carried into the manifest.
-ARG IMAGE_REVISION=
+ARG PEPPOL_BIS_TREE=7fb3cfb5084e513fa343425f9b7d2d9a706fb8f0
 
 LABEL org.opencontainers.image.title="Billworkplace E-Invoice Validator" \
       org.opencontainers.image.source="https://github.com/billworkplace/validator" \
-      org.opencontainers.image.licenses="GPL-3.0-or-later AND GPL-2.0-or-later AND (GPL-2.0-only WITH Classpath-exception-2.0) AND Apache-2.0 AND MPL-2.0 AND EUPL-1.2 AND EDL-1.0 AND BSD-3-Clause AND MIT"
+      org.opencontainers.image.licenses="GPL-3.0-or-later AND GPL-2.0-or-later AND (GPL-2.0-only WITH Classpath-exception-2.0) AND Apache-2.0 AND MPL-2.0 AND EUPL-1.2 AND EDL-1.0 AND EPL-2.0 AND OFL-1.1 AND BSD-3-Clause AND MIT"
 
 # Without BWP_VALIDATOR_TOKEN the service refuses every route except the bare
 # readiness of /health; only BWP_VALIDATOR_ALLOW_UNAUTHENTICATED=1 (loopback
@@ -111,6 +109,14 @@ RUN set -eux; \
     /opt/validator/verapdf-installed/bin/verapdf --version; \
     rm -rf /tmp/verapdf-installer /tmp/verapdf-auto-install.xml
 
+# Optional build identity, passed by the release workflow: the git revision
+# (also carried into the manifest) and the content of the VERSION file. Declared
+# here so that a new revision does not rebuild the layers above.
+ARG IMAGE_REVISION=
+ARG IMAGE_VERSION=
+LABEL org.opencontainers.image.version="${IMAGE_VERSION}" \
+      org.opencontainers.image.revision="${IMAGE_REVISION}"
+
 # The manifest names what this image pinned; every verdict carries it (see
 # _provenance() in app.py), so the plugin can tell an updated image behind
 # the same URL from the one that produced a stored verdict.
@@ -126,6 +132,7 @@ COPY app.py /opt/validator/app.py
 COPY NOTICE /opt/validator/NOTICE
 COPY LICENSE /opt/validator/LICENSE
 COPY SOURCES.md /opt/validator/SOURCES.md
+COPY VERSION /opt/validator/VERSION
 COPY licenses/ /opt/validator/licenses/
 # Every command of this RUN must succeed. `pdftoppm -h` prints its usage and
 # exits 99; only a missing binary (127) may fail that probe. pip installs
@@ -166,4 +173,5 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD curl -fsS http://localhost:8080/health || exit 1
 # The worker timeout sits above the job budget; the service ends a request at
 # its budget itself.
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--timeout", "330", "--graceful-timeout", "30", "app:app"]
+# gunicorn's control interface is not used, so it opens no socket.
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--timeout", "330", "--graceful-timeout", "30", "--no-control-socket", "app:app"]

@@ -60,7 +60,7 @@ Project:   https://github.com/ZUGFeRD/mustangproject
 Copyright: Mustangproject contributors / ZUGFeRD community
 
 Original project licence, including its external-component terms:
-/opt/validator/licenses/LICENSE-Mustang-2.26.0.txt
+/opt/validator/licenses/LICENSE-Mustang-2.27.0.txt
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not
 use this file except in compliance with the License. You may obtain a copy of
@@ -110,7 +110,7 @@ Full licence text: /opt/validator/licenses/LICENSE-BSD-3-Clause.txt
 ================================================================================
 Licence:   MIT License
 Project:   https://gunicorn.org/
-Copyright: 2009-2024 Benoit Chesneau; 2009-2015 Paul J. Davis
+Copyright: 2009-2026 Benoit Chesneau; 2009-2015 Paul J. Davis
 
 Full licence text: /opt/validator/licenses/LICENSE-MIT.txt
 
@@ -177,11 +177,12 @@ not statically or dynamically linked with any other component of this image.
 Full GPLv2 text: /opt/validator/licenses/LICENSE-GPL-2.0.txt
 
 ================================================================================
-14. EN 16931 validation artefacts (included by the scenario configurations)
+14. EN 16931 validation artefacts (in the configurations and in Mustang)
 ================================================================================
 Licence:   European Union Public Licence, Version 1.2 (EUPL-1.2)
 Project:   https://github.com/ConnectingEurope/eInvoicing-EN16931
 Source:    https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.16
+           (configurations), .../tree/validation-1.3.17 (Mustang JAR)
 Copyright: European Union and contributors; retain the original file notices
 
 Full licence text: /opt/validator/licenses/LICENSE-EUPL-1.2.txt
@@ -201,3 +202,58 @@ Licence:  /opt/validator/licenses/LICENSE-EDL-1.0.txt
 
 The upstream KoSIT notice names these dependencies. Keep that original notice
 and the additional notices contained inside the standalone JAR.
+
+================================================================================
+16. Libraries and fonts included in the Mustang CLI JAR
+================================================================================
+The JAR is the unmodified release file of the Mustang project. Versions and
+sources of the components below are listed in /opt/validator/SOURCES.md.
+Notices contained inside the JAR remain there.
+
+Saxon-HE: MPL-2.0, Saxonica and contributors
+Rhino: MPL-2.0, Mozilla Foundation and contributors
+Licence:  /opt/validator/licenses/LICENSE-MPL-2.0.txt
+
+veraPDF libraries: GPL-3.0-or-later (chosen) or MPL-2.0, veraPDF Consortium
+Licence:  /opt/validator/licenses/LICENSE-GPL-3.0.txt
+
+logback: EPL-2.0 (chosen) or LGPL-2.1, Copyright (C) 1999-2024, QOS.ch
+Notice:   /opt/validator/licenses/LICENSE-logback-1.5.38.txt
+Licence:  /opt/validator/licenses/LICENSE-EPL-2.0.txt
+
+Eclipse JAXB, Eclipse Angus Activation, Jakarta Activation and Jakarta XML
+Binding: EDL-1.0, Oracle and/or its affiliates and contributors
+Licence:  /opt/validator/licenses/LICENSE-EDL-1.0.txt
+
+Janino: BSD-3-Clause, Copyright (c) 2001-2016 Arno Unkrig; Copyright (c)
+2015-2016 TIBCO Software Inc.
+Licence:  /opt/validator/licenses/LICENSE-Janino-3.1.12.txt
+
+dom4j: dom4j licence (BSD style), Copyright 2001-2023 MetaStuff, Ltd. and
+DOM4J contributors, https://dom4j.github.io/
+Licence:  /opt/validator/licenses/LICENSE-dom4j.txt
+
+StAX Utilities: BSD-3-Clause, Copyright (c) 2004, Christian Niles, unit12.net
+Licence:  /opt/validator/licenses/LICENSE-BSD-3-Clause.txt
+
+SLF4J (also in the KoSIT JAR): MIT, Copyright (c) 2004-2022 QOS.ch Sarl
+Licence:  /opt/validator/licenses/LICENSE-SLF4J.txt
+
+GNU FreeFont (FreeSans): GPL-3.0-or-later, Copyleft 2002, 2003, 2005, 2008,
+2009, 2010 Free Software Foundation. As a special exception, a document that
+embeds this font is not covered by the GPL for that reason alone.
+Licence:  /opt/validator/licenses/LICENSE-GPL-3.0.txt
+
+Source Sans Pro: OFL-1.1, Copyright 2010 - 2019 Adobe, with Reserved Font
+Name 'Source'
+Source Serif Pro: OFL-1.1, Copyright 2014 - 2019 Adobe, with Reserved Font
+Name 'Source'
+Liberation Sans: OFL-1.1, Digitized data copyright (c) 2010 Google
+Corporation, with Reserved Font Arimo, Tinos and Cousine; Copyright (c) 2012
+Red Hat, Inc., with Reserved Font Name Liberation
+Licence:  /opt/validator/licenses/LICENSE-OFL-1.1.txt
+
+The remaining libraries, among them Apache PDFBox, FOP, Batik and Commons,
+Jackson, the ph-* libraries, Byte Buddy, cglib, XMLUnit and AssertJ, are under
+the Apache License, Version 2.0.
+Licence:  /opt/validator/licenses/LICENSE-Apache-2.0.txt

@@ -19,6 +19,7 @@ from __future__ import annotations
 import importlib.util
 import base64
 import io
+import itertools
 import os
 import shutil
 import subprocess
@@ -117,7 +118,7 @@ class ValidatorHardeningTest(unittest.TestCase):
         ) as mustang, patch.object(validator, "_run_verapdf", return_value=validator._stage("pdfa3b", "passed")):
             response = self._post(
                 {
-                    "file": (io.BytesIO(b"%PDF-1.7\n%%EOF\n"), "invoice.pdf"),
+                    "file": (io.BytesIO(self._pdf_with_attachment(b"<Invoice/>")), "invoice.pdf"),
                     "xml": (io.BytesIO(DOCTYPE_XML), "invoice.xml"),
                     "kind": "pdf",
                 }
@@ -502,6 +503,28 @@ class DoctypePrefilterTest(unittest.TestCase):
                 self.assertIn("could not be checked", stages["pdfa3b"]["messages"][0])
                 mustang.assert_not_called()
                 verapdf.assert_not_called()
+
+    def test_compressed_data_ending_in_a_line_break_is_read_whole(self) -> None:
+        invoice = b'<?xml version="1.0" encoding="UTF-8"?><rsm:CrossIndustryInvoice xmlns:rsm="urn:x"/>'
+        for last in (b"\n", b"\r"):
+            with self.subTest(repr(last)):
+                # The last byte of a zlib stream is the low byte of the byte sum in its Adler-32 checksum:
+                # five letters in a comment span more than 256 sums, so one of them ends in the line break.
+                packed = next(
+                    packed
+                    for packed in (zlib.compress(invoice + b"<!-- " + bytes(letters) + b" -->") for letters in itertools.product(range(0x41, 0x7B), repeat=5))
+                    if packed.endswith(last)
+                )
+                for dictionary in (b"<< /Type /EmbeddedFile /Filter /FlateDecode >>", b"<< /Type /EmbeddedFile /Filter /FlateDecode /Length %d >>" % len(packed)):
+                    pdf = self._pdf((dictionary, packed))
+                    stages, mustang, verapdf = self._post_pdf(pdf)
+                    self.assertEqual("passed", stages["mustang_zugferd"]["status"], dictionary)
+                    self.assertEqual("passed", stages["pdfa3b"]["status"], dictionary)
+                    mustang.assert_called_once()
+                    verapdf.assert_called_once()
+                    path = self.root / "line-break.pdf"
+                    path.write_bytes(pdf)
+                    self.assertTrue(validator._embedded_xml_bytes(path).startswith(invoice), dictionary)
 
     def test_a_pdf_beyond_the_scan_limit_is_refused(self) -> None:
         limit = validator.PDF_SCAN_MAX_BYTES

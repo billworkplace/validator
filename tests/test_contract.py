@@ -208,7 +208,9 @@ class UploadPathTest(ServiceTestCase):
             seen["verapdf"] = Path(path).read_bytes()
             return validator._stage("pdfa3b", "passed")
 
-        pdf = (io.BytesIO(b"%PDF-1.7\n%%EOF\n"), pdf_name) if pdf_name is not None else (io.BytesIO(b"%PDF-1.7\n%%EOF\n"), "")
+        # A hybrid PDF: one without an attached invoice would leave Mustang the XML.
+        hybrid = b"%PDF-1.7\n1 0 obj\n<< /Type /EmbeddedFile >>\nstream\n<Invoice/>\nendstream\nendobj\n%%EOF\n"
+        pdf = (io.BytesIO(hybrid), pdf_name if pdf_name is not None else "")
         xml = (io.BytesIO(b"<Invoice/>"), xml_name) if xml_name is not None else (io.BytesIO(b"<Invoice/>"), "")
         with patch.object(validator, "_run_kosit", side_effect=fake_kosit), patch.object(
             validator, "_run_mustang", side_effect=fake_mustang
