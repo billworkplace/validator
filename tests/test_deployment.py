@@ -279,22 +279,26 @@ class ImagePinTest(unittest.TestCase):
         for base in bases:
             self.assertRegex(base, self.DIGEST, base)
 
-    def test_compose_runs_no_moving_tag(self) -> None:
+    def test_compose_follows_the_newest_release_and_pins_everything_else(self) -> None:
+        """Updating is "docker compose pull" and "up -d", without a new compose.yaml.
+
+        A fixed version stays possible through BWP_VALIDATOR_IMAGE_TAG.
+        """
         images = re.findall(r"^\s*image:\s*(\S+)", (SERVICE / "compose.yaml").read_text(), re.M)
-        self.assertTrue(images)
-        version = (SERVICE / "VERSION").read_text().strip()
-        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+        validator = "ghcr.io/billworkplace/validator:${BWP_VALIDATOR_IMAGE_TAG:-latest}"
+        self.assertIn(validator, images)
         for image in images:
-            self.assertNotIn(":latest", image)
-            if image.startswith("ghcr.io/billworkplace/validator:"):
-                self.assertEqual("ghcr.io/billworkplace/validator:${BWP_VALIDATOR_IMAGE_TAG:-" + version + "}", image)
-            else:
+            if image != validator:
                 self.assertRegex(image, self.DIGEST, image)
+
+    def test_the_version_is_a_plain_number(self) -> None:
+        self.assertRegex((SERVICE / "VERSION").read_text().strip(), r"^\d+\.\d+\.\d+$")
 
     def test_the_workflow_publishes_version_and_commit_tags(self) -> None:
         workflow = WORKFLOW.read_text()
         self.assertIn(":${{ steps.version.outputs.version }}", workflow)
         self.assertIn(":sha-${{ steps.version.outputs.sha }}", workflow)
+        self.assertIn("${{ env.IMAGE_NAME }}:latest", workflow)
         self.assertIn("Refuse to overwrite a published version", workflow)
 
     def test_a_published_image_names_its_version_and_revision(self) -> None:

@@ -1,8 +1,9 @@
 services:
   validator:
-    # A published tag that is never overwritten: the version in the VERSION file, or
-    # sha-<commit> of the build (see README, "Image tags").
-    image: ghcr.io/billworkplace/validator:${BWP_VALIDATOR_IMAGE_TAG:-2026.11.2}
+    # The newest release: "docker compose pull" and "docker compose up -d" are
+    # the whole update. To stay on a fixed version, set BWP_VALIDATOR_IMAGE_TAG
+    # in .env.
+    image: ghcr.io/billworkplace/validator:${BWP_VALIDATOR_IMAGE_TAG:-latest}
     container_name: bwp-einvoice-validator
     expose:
       - "8080"
